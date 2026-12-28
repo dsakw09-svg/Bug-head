@@ -1,0 +1,56 @@
+
+-- BIG HEADS MODULE
+-- Roblox Studio / ServerScriptService
+
+local Players = game:GetService("Players")
+
+local BIG_HEADS_ENABLED = true
+local HEAD_SCALE = 2.0
+local SMOOTHING = 0.2
+
+local function applyBigHead(character)
+    local head = character:FindFirstChild("Head")
+    if not head then return end
+
+    if head:GetAttribute("OriginalSize") == nil then
+        head:SetAttribute("OriginalSize", head.Size)
+    end
+
+    local originalSize = head:GetAttribute("OriginalSize")
+    local targetSize = originalSize * HEAD_SCALE
+
+    if BIG_HEADS_ENABLED then
+        head.Size = head.Size:Lerp(targetSize, SMOOTHING)
+    else
+        head.Size = originalSize
+    end
+end
+
+local function setupCharacter(character)
+    character:WaitForChild("Head", 10)
+
+    while character.Parent and BIG_HEADS_ENABLED do
+        applyBigHead(character)
+        task.wait(0.1)
+    end
+
+    if character.Parent then
+        applyBigHead(character)
+    end
+end
+
+local function setupPlayer(player)
+    player.CharacterAdded:Connect(setupCharacter)
+
+    if player.Character then
+        task.spawn(setupCharacter, player.Character)
+    end
+end
+
+Players.PlayerAdded:Connect(setupPlayer)
+
+for _, player in ipairs(Players:GetPlayers()) do
+    setupPlayer(player)
+end
+
+print("[BIG HEADS] Loaded successfully!")
