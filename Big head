@@ -1,32 +1,24 @@
-
--- BIG HEADS x4
--- Roblox Studio
--- ServerScriptService
+-- BIG HEAD x4
 
 local Players = game:GetService("Players")
 
-local HEAD_MULTIPLIER = 4
+local HEAD_SCALE = 4.0
+local SMOOTHING = 0.2
 
 local function applyBigHead(character)
     local head = character:WaitForChild("Head", 10)
     if not head then return end
 
-    if not head:GetAttribute("OriginalSizeX") then
-        head:SetAttribute("OriginalSizeX", head.Size.X)
-        head:SetAttribute("OriginalSizeY", head.Size.Y)
-        head:SetAttribute("OriginalSizeZ", head.Size.Z)
+    local originalSize = head:GetAttribute("OriginalSize")
+
+    if not originalSize then
+        originalSize = head.Size
+        head:SetAttribute("OriginalSize", originalSize)
     end
 
-    local original = Vector3.new(
-        head:GetAttribute("OriginalSizeX"),
-        head:GetAttribute("OriginalSizeY"),
-        head:GetAttribute("OriginalSizeZ")
-    )
+    local targetSize = originalSize * HEAD_SCALE
 
-    head.Size = original * HEAD_MULTIPLIER
-    head.CanCollide = false
-
-    print("[BIG HEADS] Applied x4 to", character.Name)
+    head.Size = head.Size:Lerp(targetSize, SMOOTHING)
 end
 
 local function setupPlayer(player)
@@ -44,3 +36,5 @@ Players.PlayerAdded:Connect(setupPlayer)
 for _, player in ipairs(Players:GetPlayers()) do
     setupPlayer(player)
 end
+
+print("[BIG HEAD] Loaded | Scale x4")
