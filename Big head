@@ -1,49 +1,41 @@
 
--- BIG HEADS MODULE
--- Roblox Studio / ServerScriptService
+-- BIG HEADS x4
+-- Roblox Studio
+-- ServerScriptService
 
 local Players = game:GetService("Players")
 
-local BIG_HEADS_ENABLED = true
-local HEAD_SCALE = 2.0
-local SMOOTHING = 0.2
+local HEAD_MULTIPLIER = 4
 
 local function applyBigHead(character)
-    local head = character:FindFirstChild("Head")
+    local head = character:WaitForChild("Head", 10)
     if not head then return end
 
-    if head:GetAttribute("OriginalSize") == nil then
-        head:SetAttribute("OriginalSize", head.Size)
+    if not head:GetAttribute("OriginalSizeX") then
+        head:SetAttribute("OriginalSizeX", head.Size.X)
+        head:SetAttribute("OriginalSizeY", head.Size.Y)
+        head:SetAttribute("OriginalSizeZ", head.Size.Z)
     end
 
-    local originalSize = head:GetAttribute("OriginalSize")
-    local targetSize = originalSize * HEAD_SCALE
+    local original = Vector3.new(
+        head:GetAttribute("OriginalSizeX"),
+        head:GetAttribute("OriginalSizeY"),
+        head:GetAttribute("OriginalSizeZ")
+    )
 
-    if BIG_HEADS_ENABLED then
-        head.Size = head.Size:Lerp(targetSize, SMOOTHING)
-    else
-        head.Size = originalSize
-    end
-end
+    head.Size = original * HEAD_MULTIPLIER
+    head.CanCollide = false
 
-local function setupCharacter(character)
-    character:WaitForChild("Head", 10)
-
-    while character.Parent and BIG_HEADS_ENABLED do
-        applyBigHead(character)
-        task.wait(0.1)
-    end
-
-    if character.Parent then
-        applyBigHead(character)
-    end
+    print("[BIG HEADS] Applied x4 to", character.Name)
 end
 
 local function setupPlayer(player)
-    player.CharacterAdded:Connect(setupCharacter)
+    player.CharacterAdded:Connect(function(character)
+        applyBigHead(character)
+    end)
 
     if player.Character then
-        task.spawn(setupCharacter, player.Character)
+        task.spawn(applyBigHead, player.Character)
     end
 end
 
@@ -52,5 +44,3 @@ Players.PlayerAdded:Connect(setupPlayer)
 for _, player in ipairs(Players:GetPlayers()) do
     setupPlayer(player)
 end
-
-print("[BIG HEADS] Loaded successfully!")
